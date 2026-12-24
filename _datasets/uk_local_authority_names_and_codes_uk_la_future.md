@@ -1,9 +1,9 @@
 ---
 schema: default
 title: UK Local Authorities (including future)
-notes: A register of UK local authorities, covering current councils, selected
-  former councils and those due to be created. It lists their names, codes and
-  dates of operation where known. You can use it to find out which councils are
+notes: A register of UK local authorities, covering current councils, selected 
+  former councils and those due to be created. It lists their names, codes and 
+  dates of operation where known. You can use it to find out which councils are 
   due to take over from an existing council and when.
 more_info: 
   https://pages.mysociety.org/uk_local_authority_names_and_codes/datasets/uk_la_future/latest
