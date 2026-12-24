@@ -45,12 +45,18 @@
     {% endif %}
   </div>
   <div class="col-sm-8" data-component="datasets-list" {% if current_category %}data-category="{{current_slug}}"{% endif %}>
+    {% if site.data.discovery %}<form method="get" role="search">
+      <label for="table-query">Find datasets and tables</label>
+      <input id="table-query" type="search" name="q" placeholder="Try “match council names”">
+      <button class="button" type="submit">Search</button>
+    </form>{% endif %}
+    <div id="table-results" class="table-results" aria-live="polite"></div>
     <h3 class="datasets-count" data-hook="datasets-count">
         {% if current_category %}{{page.name}} - {% endif %}
         {{ datasets_count }}
         {% if datasets_count == 1 %}dataset{% else %}datasets{% endif %}</h3>
     <a href="{{ site.baseurl }}/add-dataset/" class="btn btn-default pull-right admin-only" data-hook="add-dataset-btn"><i class="fa fa-plus"></i> Add Dataset</a>
-    <input type="text" data-hook="search-query" placeholder="Search..." class="form-control">
+
     <div data-hook="datasets-items">
       
       {% for dataset in datasets %}
@@ -70,6 +76,7 @@
 </div>
 
 
+<script src="/table-search.js" defer></script>
 <script src="https://unpkg.com/lunr/lunr.js"></script>
 
 <script>
@@ -111,6 +118,14 @@
     }
   
     // lunr index - in principle could pre-do this but it's not big.
+    if (typeof lunr === "undefined") {
+      const term = page_type.toLowerCase()
+      document.querySelectorAll('dataset').forEach(dataset => {
+        dataset.style.display = dataset.textContent.toLowerCase().includes(term) ? 'block' : 'none'
+      })
+      document.querySelector(".search-box-grid").style.display = "block"
+      return
+    }
     var idx = lunr(function () {
     this.ref('url')
     this.field('title')
