@@ -24,9 +24,10 @@ jobs:
         with:
           submodules: 'true'
 
-      - uses: actions/setup-python@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: '3.12'
+          enable-cache: true
 
       # set up ruby v2.7
       - uses: ruby/setup-ruby@v1
@@ -36,9 +37,8 @@ jobs:
       - name: Get data from datapackages
         shell: bash
         run: |
-          pip install ruamel.yaml bs4 duckdb "pydantic>=2,<3"
-          python script/download_datapackages.py
-          PYTHONPATH=script python -m unittest discover -s _tests
+          uv run --locked -m mysoc_catalogue
+          uv run --locked -m unittest discover -s _tests
 
       - name: run category updater
         shell: bash

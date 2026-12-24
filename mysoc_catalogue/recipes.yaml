@@ -1,4 +1,8 @@
 - question: Which councils have used the name Somerset?
+  dialect: duckdb
+  id: portal/somerset-names
+  views: [uk_la_past_current.lookup_name_to_registry, uk_la_past_current.uk_local_authorities_current]
+  result_grain: One distinct council matching the name.
   minimum_rows: 2
   caveat: Names can match multiple councils. Check the dates against your observation period.
   sql: |
@@ -8,6 +12,10 @@
     WHERE lower(n."la-name") = 'somerset'
     ORDER BY c."start-date"
 - question: Which council does GSS code E06000001 identify?
+  dialect: duckdb
+  id: portal/gss-council
+  views: [uk_la_past_current.lookup_gss_to_registry, uk_la_past_current.uk_local_authorities_current]
+  result_grain: One GSS lookup row with its registered council.
   caveat: A past GSS code can identify a council whose boundaries later changed.
   sql: |
     SELECT g."gss-code", c."local-authority-code", c."official-name"
@@ -15,6 +23,10 @@
     JOIN uk_la_past_current.uk_local_authorities_current AS c USING ("local-authority-code")
     WHERE g."gss-code" = 'E06000001'
 - question: Which councils have emissions profiles like Birmingham and what were their 2020 totals?
+  dialect: duckdb
+  id: portal/birmingham-peers
+  views: [emissions_distance.distance_map, uk_la_past_current.uk_local_authorities_current, uk_local_authority_emissions_data.local_authority_emissions]
+  result_grain: One council in the comparison, including Birmingham.
   minimum_rows: 4
   caveat: The published profile rank is independent of the year filter. Missing emissions are unknown.
   sql: |

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mysoc-catalogue"
+version = "0.1.0"
+description = "Build the mySociety Data Portal catalogue and DuckDB database"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb",
+    "pydantic>=2,<3",
+    "ruamel.yaml",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mysoc_catalogue"]

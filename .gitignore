@@ -8,3 +8,5 @@ node_modules
 __pycache__/
 duck/catalogue/
 duck/build.db*
+_data/discovery.json
+.venv/

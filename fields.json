@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "fields": {
+    "mysoc:local-authority-code": {
+      "title": "Council code",
+      "description": "A mySociety code identifies a council as an organisation. The same organisation can serve different boundaries over time.",
+      "type": "string",
+      "common_names": ["local-authority-code", "local_authority_code"],
+      "examples": ["BIR", "NIR-A"],
+      "custom": {
+        "identifier": {"scheme": "mysoc:local-authority", "role": "subject"}
+      },
+      "guidance": "Choose the role from the row meaning. Use primary in the defining register and subject for a council described by a row. Check dates and tiers. Exclude statistical geography codes.",
+      "url": "https://data.mysociety.org/fields/mysoc-local-authority-code/"
+    }
+  }
+}

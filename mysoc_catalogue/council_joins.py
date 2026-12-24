@@ -19,6 +19,10 @@ class Relationship(BaseModel):
     null_rows: int
     unmatched_rows: int
     distinct_codes: int
+    source_version: str | None = None
+    target_version: str | None = None
+    match_rate: float | None
+    row_change: int
 
 
 CODE = "local-authority-code"
@@ -85,4 +89,9 @@ def measure_join(
         null_rows=counts[1],
         unmatched_rows=counts[2],
         distinct_codes=counts[3],
+        match_rate=(counts[0] - counts[1] - counts[2]) / counts[0]
+        if counts[0]
+        else None,
+        row_change=counts[0]
+        - db.execute(f"SELECT count(*) FROM {source}").fetchone()[0],
     )
