@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "url": "https://data.mysociety.org/identifiers.json",
   "catalogue": "https://data.mysociety.org/duck/catalogue/index.json",
   "purpose": "Shared mySociety convention for agents annotating identifiers in upstream Data Packages. Start with UK councils and their geographic lookups.",
@@ -8,6 +8,8 @@
     "Inspect the source build, field descriptions and values. Identify what one row represents. Use column names only as clues. If no scheme fits or the evidence conflicts, leave the field unannotated and report the gap.",
     "Edit the source *.resource.yaml or the generator that owns it. Merge an identifier object into the matching field's custom mapping. Preserve other metadata, column names, values and historical releases.",
     "Use an exact scheme and one of its roles below. A role describes what the value means in this row. Use primary only for the defining registry key. A council in an annual emissions table is a subject even when its code is part of a compound key.",
+    "For geographic identifiers choose one published label. The year identifies the boundary set, independent of the observation or publication year. Describe national coverage and exceptions in the field description.",
+    "Replace legacy uk:gss annotations only after checking the actual geography. Use a listed -unknown label when the family is known but boundary years are mixed or unspecified. Never treat unknown as a wildcard or assume two unknown sets match. Check individual codes, dates and tiers against the lookup.",
     "The examples map DuckDB view names to fields and the exact object to put under custom.identifier. Find the view in the catalogue by view_name, then follow descriptor_url for the published schema. Examples are recommendations, not evidence of existing annotations.",
     "Compare distinct non-null values with the reference field. Report nulls, unmatched values, duplicate target keys and changes in row counts after joining. Check dates, territory and boundary versions. Matching schemes alone do not guarantee a safe join.",
     "Keep or add standard Table Schema primaryKey and foreignKeys where the constraints are valid and supported. Rebuild the package, run its tests and verify that datapackage.json retains the annotation. If it disappears, report the publisher limitation and document the meaning in the field description."
@@ -22,9 +24,7 @@
     "scheme": "Required. Use a key from schemes.",
     "role": "Required. Use a role from that scheme.",
     "multiple": "Set true for multiple identifiers encoded in one cell. Split and trim before checking each value. A missing cell has no targets.",
-    "separator": "Required for delimited text when multiple is true. Use the literal delimiter.",
-    "geography_type": "For geographic codes, specify the documented geography type where known. LAD means local authority district and PCON means parliamentary constituency.",
-    "vintage": "Boundary year as an integer when a single year is verified. Omit for mixed or unknown vintages and describe the coverage in prose."
+    "separator": "Required for delimited text when multiple is true. Use the literal delimiter."
   },
   "schemes": {
     "mysoc:local-authority": {
@@ -45,20 +45,66 @@
       },
       "candidates": ["local-authority-code", "local_authority_code", "local-authority-code_A", "local-authority-code_B", "county-la", "combined-authority", "replaced-by"]
     },
-    "uk:gss": {
-      "meaning": "A statistical geography code. Distinguish the geography type and boundary vintage. Use the GSS lookup to resolve council codes. A council can have several historical geographies. Exclude missing GSS values before matching.",
-      "values": ["E06000001", "E14000530"],
+    "mysoc:gss-lsoa-2011": {
+      "meaning": "mySociety's UK-wide 2011 small-area family includes Lower Layer Super Output Areas in England and Wales, Data Zones in Scotland and Super Output Areas in Northern Ireland. A table may cover only some nations. Preserve codes as strings, including Northern Irish codes outside the usual GSS format.",
+      "values": ["E01000001", "95AA01S1"],
       "references": [
-        {"view": "uk_la_past_current.lookup_gss_to_registry", "field": "gss-code", "scope": "Current and historical council geographies only"},
-        {"view": "parliament_con_2025.parl_constituencies_2025", "field": "gss_code", "scope": "UK parliamentary constituencies used at the 2024 general election"}
+        {"view": "uk_la_past_current.lookup_lsoa_to_registry", "field": "lsoa", "scope": "Small area to council lookup"},
+        {"view": "geographic_overlaps.lsoa11_parl25_combo_overlap", "field": "LSOA11", "scope": "One small area can overlap several constituencies"}
       ],
       "roles": {
-        "geography": "Geography associated with the row.",
-        "former-geography": "Earlier geography of the same organisation.",
-        "overlap-source": "Geography being apportioned.",
-        "overlap-target": "Geography receiving a share. Check the weight denominator and direction."
+        "geography": "Small area associated with the row.",
+        "overlap-source": "Small area being apportioned."
       },
-      "candidates": ["gss-code", "gss_code", "former-gss-codes", "LAD23", "PARL10"]
+      "candidates": ["lsoa", "LSOA11"]
+    },
+    "mysoc:gss-lad-unknown": {
+      "meaning": "Council geography codes from mixed or unspecified boundary years. In mySociety's council registry this broad family also includes county and combined authority geographies. Check authority type before selecting districts. Several historical codes can refer to the same council. Exclude missing codes.",
+      "values": ["E06000001", "S12000009"],
+      "references": [
+        {"view": "uk_la_past_current.lookup_gss_to_registry", "field": "gss-code", "scope": "Current and historical council geographies across tiers"}
+      ],
+      "roles": {
+        "geography": "Council geography associated with the row.",
+        "former-geography": "Earlier geography of the same organisation."
+      },
+      "candidates": ["gss-code", "gss_code", "former-gss-codes"]
+    },
+    "mysoc:gss-lad-2023": {
+      "meaning": "Local authority district codes for the 2023 boundary set. Check the direction and denominator of overlap weights before allocating values.",
+      "values": ["E06000001"],
+      "references": [
+        {"view": "geographic_overlaps.parl25_lad23_combo_overlap", "field": "LAD23", "scope": "Districts overlapping Westminster constituencies. Districts may repeat."}
+      ],
+      "roles": {
+        "geography": "District associated with the row.",
+        "overlap-target": "District receiving a share."
+      },
+      "candidates": ["LAD23", "LAD23CD", "gss-code", "gss_code"]
+    },
+    "mysoc:gss-pcon-2010": {
+      "meaning": "GSS codes for the 2010 set of Westminster constituencies used in the portal's PARL10 tables.",
+      "values": ["E14000530"],
+      "references": [
+        {"view": "uk_ruc.pcon_ruc", "field": "gss-code", "scope": "2010-set Westminster constituencies"}
+      ],
+      "roles": {
+        "geography": "Constituency associated with the row.",
+        "overlap-source": "Constituency being apportioned.",
+        "overlap-target": "Constituency receiving a share."
+      },
+      "candidates": ["PARL10", "gss-code", "gss_code"]
+    },
+    "mysoc:gss-pcon-2024": {
+      "meaning": "GSS codes for Westminster constituencies used at the 2024 general election. Use the constituency registry to translate to mySociety UKPARL.2025 short codes.",
+      "values": ["E14001063"],
+      "references": [
+        {"view": "parliament_con_2025.parl_constituencies_2025", "field": "gss_code", "scope": "2024 Westminster constituency to mySociety short code lookup"}
+      ],
+      "roles": {
+        "geography": "Constituency associated with the row."
+      },
+      "candidates": ["gss-code", "gss_code", "PCON24CD"]
     },
     "mysoc:uk-parliament-2025": {
       "meaning": "mySociety short code for Westminster constituencies used at the 2024 general election. The 2025 label belongs to the code scheme. Full codes, three-letter codes and GSS codes require a lookup.",
@@ -81,20 +127,21 @@
       "county-la": {"scheme": "mysoc:local-authority", "role": "overlapping-county"},
       "combined-authority": {"scheme": "mysoc:local-authority", "role": "combined-authority"},
       "replaced-by": {"scheme": "mysoc:local-authority", "role": "successor", "multiple": true, "separator": ","},
-      "gss-code": {"scheme": "uk:gss", "role": "geography"},
-      "former-gss-codes": {"scheme": "uk:gss", "role": "former-geography", "multiple": true, "separator": ","}
+      "gss-code": {"scheme": "mysoc:gss-lad-unknown", "role": "geography"},
+      "former-gss-codes": {"scheme": "mysoc:gss-lad-unknown", "role": "former-geography", "multiple": true, "separator": ","}
     },
     "uk_la_future.uk_local_authorities_future": {
       "local-authority-code": {"scheme": "mysoc:local-authority", "role": "primary"}
     },
     "uk_la_past_current.lookup_gss_to_registry": {
-      "gss-code": {"scheme": "uk:gss", "role": "geography"},
+      "gss-code": {"scheme": "mysoc:gss-lad-unknown", "role": "geography"},
       "local-authority-code": {"scheme": "mysoc:local-authority", "role": "subject"}
     },
     "uk_la_past_current.lookup_name_to_registry": {
       "local-authority-code": {"scheme": "mysoc:local-authority", "role": "subject"}
     },
     "uk_la_past_current.lookup_lsoa_to_registry": {
+      "lsoa": {"scheme": "mysoc:gss-lsoa-2011", "role": "geography"},
       "local-authority-code": {"scheme": "mysoc:local-authority", "role": "subject"}
     },
     "uk_la_future.lookup_name_to_registry": {
@@ -107,14 +154,25 @@
       "local-authority-code_A": {"scheme": "mysoc:local-authority", "role": "reference"},
       "local-authority-code_B": {"scheme": "mysoc:local-authority", "role": "peer"}
     },
+    "geographic_overlaps.lsoa11_parl25_combo_overlap": {
+      "LSOA11": {"scheme": "mysoc:gss-lsoa-2011", "role": "overlap-source"},
+      "PARL25": {"scheme": "mysoc:uk-parliament-2025", "role": "overlap-target"}
+    },
+    "uk_ruc.pcon_ruc": {
+      "gss-code": {"scheme": "mysoc:gss-pcon-2010", "role": "geography"}
+    },
+    "parliament_con_2025.parl_constituencies_2025": {
+      "gss_code": {"scheme": "mysoc:gss-pcon-2024", "role": "geography"},
+      "short_code": {"scheme": "mysoc:uk-parliament-2025", "role": "primary"}
+    },
     "geographic_overlaps.parl25_lad23_combo_overlap": {
       "PARL25": {"scheme": "mysoc:uk-parliament-2025", "role": "overlap-source"},
-      "LAD23": {"scheme": "uk:gss", "role": "overlap-target", "geography_type": "LAD", "vintage": 2023}
+      "LAD23": {"scheme": "mysoc:gss-lad-2023", "role": "overlap-target"}
     }
   },
   "ambiguities": [
     "Names and aliases are search terms. Keep all distinct name/code matches and resolve Somerset or North Yorkshire by date and authority type.",
-    "The lsoa field may mix English and Welsh LSOAs, Scottish Data Zones and Northern Irish SOAs. Document each national system and vintage before proposing a scheme.",
+    "Check the boundary set before assigning mysoc:gss-lsoa-2011. The field name lsoa alone cannot distinguish newer small areas.",
     "A three-letter code, an unqualified id, a postcode or a MapIt area type alone does not identify a council. Use an explicit lookup.",
     "Do not transfer measurements to successor councils or aggregate overlapping territories without a defensible allocation rule."
   ]

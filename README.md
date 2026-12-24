@@ -67,6 +67,8 @@ The build enforces registry key uniqueness, runs each recipe against the live vi
 
 [identifiers.json](identifiers.json) is the hand-maintained vocabulary published at `https://data.mysociety.org/identifiers.json`. The index links to it through `identifier_guide_url`. Add new schemes here after checking representative values, a reference table and likely ambiguities. Keep existing scheme and role meanings stable. The build checks the examples and reference fields against the catalogue.
 
+Use one scheme label per geography field. For example, `mysoc:gss-lsoa-2011` includes Scottish Data Zones and Northern Irish Super Output Areas alongside English and Welsh LSOAs. Document which nations the table covers. Use `mysoc:gss-lad-2023` for verified 2023 districts and `mysoc:gss-lad-unknown` for mixed or undated council lookups. Check individual codes, dates and tiers before joining an unknown set. When migrating from `uk:gss`, verify the boundary set from the source before removing separate geography type and year fields.
+
 Suggested instruction for an upstream coding agent:
 
 > Read https://data.mysociety.org/identifiers.json. Inspect this repository's current Data Packages and annotate verified identifier fields using the guide. Preserve existing metadata and values. Run the package tests and verify that the generated datapackage.json retains each annotation. Report uncertain fields, unmatched codes and any metadata lost during publication.

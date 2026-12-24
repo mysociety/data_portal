@@ -28,4 +28,4 @@ Start with uk_la_past_current.uk_local_authorities_current for council identitie
     JOIN uk_la_past_current.uk_local_authorities_current c USING ("local-authority-code")
     WHERE lower(n."la-name") = 'somerset';
 
-Keep all plausible matches until the date and authority type are known. Use lookup_gss_to_registry for historical GSS codes, excluding nulls. Confirm geography vintage before using lookup_lsoa_to_registry. Avoid summing overlapping tiers of government. For emissions comparisons select a year and distinguish the reference council (A) from its ranked peer (B).
+Keep all plausible matches until the date and authority type are known. Use lookup_gss_to_registry for historical GSS codes, excluding nulls. The lookup_lsoa_to_registry scheme mysoc:gss-lsoa-2011 includes Scottish Data Zones and Northern Irish Super Output Areas. Treat mysoc:gss-lad-unknown as a mixed or undated council lookup. Check codes, dates and tiers before joining. Avoid summing overlapping tiers of government. For emissions comparisons select a year and distinguish the reference council (A) from its ranked peer (B).
