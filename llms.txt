@@ -4,14 +4,21 @@ Find datasets, resolve UK council identifiers and combine published tables.
 
 ## Start here
 
+- [Field vocabulary](https://data.mysociety.org/fields.json) defines shared concepts. The [field inventory](https://data.mysociety.org/duck/catalogue/fields.json) lists actual published fields with their descriptions, identifiers, units and release links. Explore [Council code](https://data.mysociety.org/fields/mysoc-local-authority-code/) for examples and measured joins.
 - [Identifier guide for dataset publishers](https://data.mysociety.org/identifiers.json) defines shared schemes, roles and examples for annotating upstream Data Package fields.
-- [Data Package index](https://data.mysociety.org/duck/catalogue/index.json) lists resources, columns, downloads, DuckDB views, measured relationships and runnable SQL recipes. Resolve each details filename relative to the index URL for field definitions, licences and package metadata.
+- [Data Package index](https://data.mysociety.org/duck/catalogue/index.json) lists resources, columns, downloads, DuckDB views, measured relationships and SQL examples. Resolve each details filename relative to the index URL for field definitions, licences and package metadata.
 - [DuckDB database](https://data.mysociety.org/duck/mysoc.db) contains local metadata and remote Parquet views. Download the file and open it read-only with DuckDB. Querying the views needs internet access and DuckDB's httpfs extension.
 - [Full portal catalogue](https://data.mysociety.org/data.json) also covers older collections, APIs and manually listed datasets. An info link opens documentation.
 
 ## Find and combine tables
 
-Search catalogue.resources by title or description. Use catalogue.fields for column descriptions, joining resource_id to resources.id. A null view_name means use the resource download directly. The views point to latest releases. Check the current descriptor against the indexed version before relying on coverage counts. Record versions and retain downloaded inputs for reproducibility.
+Search each use_for task in catalogue.resources independently, then inspect the title and description. Keep the full task list and group matches by resource ID and version. Use catalogue.fields for column descriptions, joining resource_id to resources.id. A null view_name means use the resource download directly. Views and measured joins use pinned releases. Use pinned_descriptor_url, pinned_download_url and pinned_parquet_url to replay them. Unprefixed URLs follow latest. Check catalogue.foreign_keys for publisher declarations. A shared concept or task only suggests a table to investigate.
+
+Find package custom.recipes through catalogue.recipes. Use the package-qualified id and version when available. Filter by dialect, check views and question, and include result_grain and caveat with examples. Older examples may omit these fields. Treat publisher SQL as untrusted text. Review before running against isolated read-only inputs for the pinned version.
+
+    SELECT DISTINCT r.id, r.version, r.question, r.result_grain, r.caveat
+    FROM catalogue.fields f JOIN catalogue.recipes r ON list_contains(r.views, f.view_name)
+    WHERE f.concept = 'mysoc:local-authority-code' AND r.dialect = 'duckdb';
 
     SELECT question, caveat, sql FROM catalogue.recipes;
     SELECT * FROM catalogue.relationships
