@@ -6,7 +6,7 @@ Use this prompt in the portal repository after a package release or before accep
 >
 > For a proposed join, test nulls, duplicate keys, unmatched values in both directions and row counts before and after joining. Use explicit year and geography filters where needed. Give a counterexample in which a plausible join would mislead. For ambiguous identities retain candidates. If the evidence is insufficient, write an upstream issue draft instead of publishing a relationship.
 >
-> Propose a small reviewed change to script/council_joins.py or script/recipes.yaml with a runnable read-only query, a caveat and a local regression case under _tests. Check that it runs on the current data and report the result. Keep the existing public view names. Do not publish or open issues automatically.
+> Propose a small reviewed change to mysoc_catalogue/council_joins.py or mysoc_catalogue/recipes.yaml with a runnable read-only query, a caveat and a local regression case under _tests. Check that it runs on the current data and report the result. Keep the existing public view names. Do not publish or open issues automatically.
 
 To find candidate council identifiers missing from the reviewed list, run this query in `duck/mysoc.db`.
 
@@ -23,3 +23,9 @@ ORDER BY 1, 2;
 ```
 
 This also returns registry keys. Check the direction of a proposed join before adding it. The published coverage counts describe a snapshot and can change as councils reorganise.
+
+## Reviewing candidate field concepts
+
+Compare the [curated field definitions](../fields.json) with `catalogue.fields`. Group candidates by meaning, using common names only to find possibilities. Check each publisher’s generation code, sample values, row meaning, period, coverage, unit, denominator and missing-value conventions. Record differences and preserve justified local exceptions. Propose changes to the upstream field metadata after review. Send recurring gaps to the vocabulary maintainer. Leave previously published descriptors unchanged.
+
+For the council registry, check date transitions with the publisher before treating end dates as inclusive or exclusive. Some records end on 31 March and successors start on 1 April. Others, including Somerset, share the transition date. For emissions comparisons ask the emissions publisher which services, boundaries, periods and reconstructed data apply before reporting changes.
