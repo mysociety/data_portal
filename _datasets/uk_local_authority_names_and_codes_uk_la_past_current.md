@@ -5,15 +5,15 @@ notes: A dataset that includes current and some past local authorities
 more_info: 
   https://pages.mysociety.org/uk_local_authority_names_and_codes/datasets/uk_la_past_current/latest
 resources:
-- name: UK Local Authorities (past/current)
-  url: 
-    https://pages.mysociety.org/uk_local_authority_names_and_codes/datasets/uk_la_past_current/latest
-  format: info
 - name: GSS to local authority code lookup
   url: 
     https://pages.mysociety.org/uk_local_authority_names_and_codes/datasets/uk_la_past_current/latest
   format: info
 - name: LSOA to local authority code lookup
+  url: 
+    https://pages.mysociety.org/uk_local_authority_names_and_codes/datasets/uk_la_past_current/latest
+  format: info
+- name: UK Local Authorities (past/current)
   url: 
     https://pages.mysociety.org/uk_local_authority_names_and_codes/datasets/uk_la_past_current/latest
   format: info
