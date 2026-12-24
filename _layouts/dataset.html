@@ -22,6 +22,10 @@ layout: default
 
 	  
 	  
+      {% if site.data.discovery.packages[page.url] %}
+        <h2>Download options</h2>
+        {% include package_guide.html %}
+      {% else %}
       <h2>Resources and downloads</h2>
       <ul>
         {% for resource in page.resources %}
@@ -50,6 +54,7 @@ layout: default
         </li>
         {% endfor %}
       </ul>
+      {% endif %}
       <hr>
       {% include email-box.html message="Get an email when we update or release new data"      %}
 

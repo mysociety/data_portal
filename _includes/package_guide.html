@@ -1,0 +1,43 @@
+{% assign package = site.data.discovery.packages[page.url] %}
+{% if package %}
+<section class="data-guide">
+  {% assign first_table = package.tables.first.table %}
+  <p>Release {{ first_table.version | escape }} · <a href="{{ first_table.page_url | escape }}">Publisher’s downloads</a> · <a href="{{ first_table.pinned_descriptor_url | escape }}">Package metadata</a> · <a href="{{ first_table.page_url | replace: '/latest', '/versions' | escape }}">All releases</a></p>
+  {% if package.has_tasks %}
+    <h2>Which table do I need?</h2>
+    {% for item in package.tables %}
+      {% if item.table.use_for.size > 0 %}
+        <h3><a href="#{{ item.table.anchor }}">{{ item.table.title | escape }}</a></h3>
+        <ul>{% for task in item.table.use_for %}<li>{{ task | escape }}</li>{% endfor %}</ul>
+        <p>Download {% include table_downloads.html table=item.table %}</p>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  <h2>Tables and fields</h2>
+  {% if package.has_councils %}
+    <p><a href="/fields/mysoc-local-authority-code/">Find related tables using council codes</a></p>
+  {% endif %}
+  {% for item in package.tables %}
+    <section id="{{ item.table.anchor }}" tabindex="-1">
+      <h3>{{ item.table.title | escape }}</h3>
+      <p>{{ item.table.description | escape }}</p>
+      {% if item.table.use_for.size == 0 %}<p>Download {% include table_downloads.html table=item.table %}</p>{% endif %}
+      {% if item.table.primary_key.size > 0 %}<p>Primary key · <code>{{ item.table.primary_key | join: ', ' | escape }}</code></p>{% endif %}
+      {% include declared_keys.html item=item %}
+      <details>
+        <summary>Field dictionary ({{ item.fields.size }})</summary>
+        <dl>
+        {% for field in item.fields %}
+          <dt>{% if field.title %}{{ field.title | escape }} · {% endif %}<code>{{ field.field_name | escape }}</code> ({{ field.field_type | escape }})</dt>
+          <dd>{{ field.description | escape }}
+            {% if field.units %} · {{ field.units | escape }}{% endif %}
+            {% if field.concept_url %}<a href="{{ field.concept_url | escape }}">Explore {{ site.data.discovery.concepts[field.concept].title | downcase | escape }}</a>{% endif %}
+            {% if field.role %} · {{ field.role | escape }}{% endif %}
+          </dd>
+        {% endfor %}
+        </dl>
+      </details>
+    </section>
+  {% endfor %}
+</section>
+{% endif %}

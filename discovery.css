@@ -1,0 +1,12 @@
+.data-guide, .table-results { overflow-wrap: anywhere; }
+.data-guide section, .table-results article { border-top: 1px solid #ccd8db; padding: 1em 0; }
+.data-guide h3, .table-results h3 { margin-top: .4em; }
+.data-guide summary { cursor: pointer; color: #00625b; font-weight: bold; padding: .6em 0; }
+.data-guide dt { font-weight: bold; margin-top: 1em; }
+.data-guide dd { margin: .3em 0 1em; }
+.data-guide code, .table-results code { white-space: normal; }
+.data-guide :target { background-color: #f2faf7; }
+.data-guide fieldset { display: flex; flex-wrap: wrap; gap: 1em; padding: 1em; background: #f2f6f5; border: 0; }
+.data-guide label { flex: 1 1 10em; min-width: 0; }
+.data-guide select { width: 100%; padding: .4em; font: inherit; }
+.data-guide [hidden] { display: none; }

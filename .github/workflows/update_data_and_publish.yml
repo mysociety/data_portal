@@ -63,6 +63,9 @@ jobs:
       - name: Check discovery files in the Pages build
         run: |
           test -s _site/llms.txt
+          cmp fields.json _site/fields.json
+          test -s _site/fields/mysoc-local-authority-code/index.html
+          grep -q "Which table do I need?" _site/datasets/uk_local_authority_names_and_codes_uk_la_past_current/index.html
           cmp identifiers.json _site/identifiers.json
           cmp duck/mysoc.db _site/duck/mysoc.db
           diff -r duck/catalogue _site/duck/catalogue
