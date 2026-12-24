@@ -5,3 +5,6 @@ _config.dev.yml
 node_modules
 *.map
 \.vagrant
+__pycache__/
+duck/catalogue/
+duck/build.db*

@@ -1,0 +1,31 @@
+# mySociety data
+
+Find datasets, resolve UK council identifiers and combine published tables.
+
+## Start here
+
+- [Identifier guide for dataset publishers](https://data.mysociety.org/identifiers.json) defines shared schemes, roles and examples for annotating upstream Data Package fields.
+- [Data Package index](https://data.mysociety.org/duck/catalogue/index.json) lists resources, columns, downloads, DuckDB views, measured relationships and runnable SQL recipes. Resolve each details filename relative to the index URL for field definitions, licences and package metadata.
+- [DuckDB database](https://data.mysociety.org/duck/mysoc.db) contains local metadata and remote Parquet views. Download the file and open it read-only with DuckDB. Querying the views needs internet access and DuckDB's httpfs extension.
+- [Full portal catalogue](https://data.mysociety.org/data.json) also covers older collections, APIs and manually listed datasets. An info link opens documentation.
+
+## Find and combine tables
+
+Search catalogue.resources by title or description. Use catalogue.fields for column descriptions, joining resource_id to resources.id. A null view_name means use the resource download directly. The views point to latest releases. Check the current descriptor against the indexed version before relying on coverage counts. Record versions and retain downloaded inputs for reproducibility.
+
+    SELECT question, caveat, sql FROM catalogue.recipes;
+    SELECT * FROM catalogue.relationships
+    WHERE target_view = 'uk_la_past_current.uk_local_authorities_current';
+
+The relationships describe joins from source to target. Preserve unmatched rows with a left join. Reversing a many-to-one join may multiply rows. Coverage was measured at build time. Same-named fields alone do not establish a relationship.
+
+## UK local authorities
+
+Start with uk_la_past_current.uk_local_authorities_current for council identities, including historical councils. Use uk_la_future for planned authorities. Check start and end dates against the period of interest. The mySociety local-authority-code identifies a council. GSS codes describe statistical geographies and can change over time.
+
+    SELECT DISTINCT c."local-authority-code", c."official-name", c."start-date", c."end-date"
+    FROM uk_la_past_current.lookup_name_to_registry n
+    JOIN uk_la_past_current.uk_local_authorities_current c USING ("local-authority-code")
+    WHERE lower(n."la-name") = 'somerset';
+
+Keep all plausible matches until the date and authority type are known. Use lookup_gss_to_registry for historical GSS codes, excluding nulls. Confirm geography vintage before using lookup_lsoa_to_registry. Avoid summing overlapping tiers of government. For emissions comparisons select a year and distinguish the reference council (A) from its ranked peer (B).

@@ -36,8 +36,9 @@ jobs:
       - name: Get data from datapackages
         shell: bash
         run: |
-          pip install ruamel.yaml bs4 duckdb
+          pip install ruamel.yaml bs4 duckdb "pydantic>=2,<3"
           python script/download_datapackages.py
+          PYTHONPATH=script python -m unittest discover -s _tests
 
       - name: run category updater
         shell: bash
@@ -58,6 +59,13 @@ jobs:
         with:
           source: ./
           destination: ./_site
+
+      - name: Check discovery files in the Pages build
+        run: |
+          test -s _site/llms.txt
+          cmp identifiers.json _site/identifiers.json
+          cmp duck/mysoc.db _site/duck/mysoc.db
+          diff -r duck/catalogue _site/duck/catalogue
 
       - name: Create datasette dir
         shell: bash

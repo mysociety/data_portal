@@ -1,0 +1,34 @@
+- question: Which councils have used the name Somerset?
+  minimum_rows: 2
+  caveat: Names can match multiple councils. Check the dates against your observation period.
+  sql: |
+    SELECT DISTINCT c."local-authority-code", c."official-name", c."start-date", c."end-date"
+    FROM uk_la_past_current.lookup_name_to_registry AS n
+    JOIN uk_la_past_current.uk_local_authorities_current AS c USING ("local-authority-code")
+    WHERE lower(n."la-name") = 'somerset'
+    ORDER BY c."start-date"
+- question: Which council does GSS code E06000001 identify?
+  caveat: A past GSS code can identify a council whose boundaries later changed.
+  sql: |
+    SELECT g."gss-code", c."local-authority-code", c."official-name"
+    FROM uk_la_past_current.lookup_gss_to_registry AS g
+    JOIN uk_la_past_current.uk_local_authorities_current AS c USING ("local-authority-code")
+    WHERE g."gss-code" = 'E06000001'
+- question: Which councils have emissions profiles like Birmingham and what were their 2020 totals?
+  minimum_rows: 4
+  caveat: The published profile rank is independent of the year filter. Missing emissions are unknown.
+  sql: |
+    WITH selected AS (
+      SELECT 'BIR' AS code, 0 AS position
+      UNION ALL
+      SELECT "local-authority-code_B", position
+      FROM emissions_distance.distance_map
+      WHERE "local-authority-code_A" = 'BIR' AND position <= 3
+    )
+    SELECT s.position, s.code, c."nice-name", e."Year", e."Total Emissions:kt CO2"
+    FROM selected AS s
+    LEFT JOIN uk_la_past_current.uk_local_authorities_current AS c
+      ON c."local-authority-code" = s.code
+    LEFT JOIN uk_local_authority_emissions_data.local_authority_emissions AS e
+      ON e."local-authority-code" = s.code AND e."Year" = 2020
+    ORDER BY s.position, s.code
