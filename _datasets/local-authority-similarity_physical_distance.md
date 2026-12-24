@@ -1,8 +1,8 @@
 ---
 schema: default
 title: Local authority physical distance
-notes: This comparison set shows councils which are geographically close to the selected
-  council.
+notes: This comparison set shows councils which are geographically close to the 
+  selected council.
 more_info: 
   https://pages.mysociety.org/local-authority-similarity/datasets/physical_distance/latest
 resources:
