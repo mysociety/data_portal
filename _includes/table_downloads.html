@@ -1,0 +1,4 @@
+<a href="{{ include.table.pinned_download_url | escape }}">{{ include.table.format | upcase | escape }}</a>
+{% if include.table.pinned_parquet_url and include.table.format != 'parquet' %}
+ · <a href="{{ include.table.pinned_parquet_url | escape }}">Parquet</a>
+{% endif %}

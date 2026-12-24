@@ -1,0 +1,5 @@
+{% for key in include.item.keys %}
+<p>Declared foreign key · <code>{{ key.fields | join: ', ' | escape }}</code> →
+{% if key.resource_id == key.target_resource_id %}this table{% else %}<a href="{{ include.item.table.dataset_url }}#{{ key.target_resource_id | split: '/' | last | escape }}">{{ key.target_resource_id | split: '/' | last | escape }}</a>{% endif %}
+<code>{{ key.target_fields | join: ', ' | escape }}</code></p>
+{% endfor %}

@@ -1,0 +1,83 @@
+---
+layout: default
+title: Council code
+permalink: /fields/mysoc-local-authority-code/
+---
+{% assign concept = site.data.discovery.council %}
+<div class="data-guide">
+  <h1>Council code</h1>
+  <p>{{ concept.description | escape }} Examples include <code>{{ concept.examples | join: '</code> and <code>' }}</code>. A GSS code identifies a statistical geography and can change when a boundary moves.</p>
+  <p>Start with the <a href="/datasets/uk_local_authority_names_and_codes_uk_la_past_current/">past and current register</a> to look up a name, GSS code or small area. For planned changes, use the <a href="/datasets/uk_local_authority_names_and_codes_uk_la_future/">register including future councils</a>. Follow “All releases” on either dataset to find older versions.</p>
+  <h2>Can I compare Somerset’s emissions over time?</h2>
+  <p>Somerset County Council (<code>SOM</code>) ends and Somerset Council (<code>SMT</code>) starts on 1 April 2023 in the register. SMT also succeeded four districts within the county. Adding the county and district totals would double count overlapping areas. Check the reporting period, services, boundaries, units and methodology before comparing emissions. A blank start or end date alone cannot establish which council to use.</p>
+  <h2>Explore tables</h2>
+  <p>A shared concept helps you find related fields. Check whether each code identifies the council being measured, a successor or a comparison peer. Publishers declare foreign keys. The portal separately measures left joins from the listed table to the registry, counting missing values as unmatched for the match rate.</p>
+  <fieldset hidden id="filters"><legend>Filter tables</legend></fieldset>
+  <p id="result-count" aria-live="polite"></p>
+  {% assign groups = site.data.discovery.councils | group_by: "publisher" %}
+  {% for publisher in groups %}
+  <div data-group>
+    <h2>{{ publisher.name | escape }}</h2>
+    {% for dataset in publisher.items %}
+    <div data-group>
+      <h3><a href="{{ dataset.tables.first.table.dataset_url }}">{{ dataset.title | escape }}</a> · {{ dataset.tables.first.table.version | escape }}</h3>
+      {% for item in dataset.tables %}
+      {% if item.council_fields.size > 0 %}
+      <section data-publisher="{{ publisher.name | escape }}" data-topic="{{ dataset.topics | join: '|' | escape }}" data-role="{{ item.roles | join: '|' | escape }}" data-period="{{ item.period | escape }}">
+        <h4><a href="{{ item.table.dataset_url }}#{{ item.table.anchor }}">{{ item.table.title | escape }}</a></h4>
+        <p>{{ item.table.use_for.first | default: item.table.description | escape }}</p>
+        <ul>
+        {% for field in item.council_fields %}
+          <li>{% if field.title %}{{ field.title | escape }} · {% endif %}<code>{{ field.field_name | escape }}</code>
+          {% if field.concept == 'mysoc:local-authority-code' %} · Council code concept{% elsif field.scheme %} · Related identifier{% endif %}
+          {% if field.role %} · {{ field.role | escape }}{% endif %}{% if field.units %} · {{ field.units | escape }}{% endif %}</li>
+        {% endfor %}
+        </ul>
+        {% include declared_keys.html item=item %}
+        {% for edge in item.joins %}
+        <details>
+          <summary>Measured join from {{ edge.source_column | escape }} to the registry</summary>
+          <p><code>{{ edge.source_view | escape }}</code> ({{ edge.source_version | escape }}) → <code>{{ edge.target_view | escape }}.{{ edge.target_column | escape }}</code> ({{ edge.target_version | escape }})</p>
+          <p>{{ edge.source_rows }} rows · {{ edge.null_rows }} blank keys · {{ edge.unmatched_rows }} unrecognised keys · {% if edge.match_rate %}{{ edge.match_rate | times: 100 | round: 2 }}% matched · {% endif %}row count change {{ edge.row_change }}.</p>
+          <p>{{ edge.guidance | escape }}</p>
+        </details>
+        {% endfor %}
+        <p><a href="{{ item.table.page_url | escape }}">Publisher’s dataset</a> · <a href="{{ item.table.pinned_descriptor_url | escape }}">Release metadata</a> · {% include table_downloads.html table=item.table %}</p>
+      </section>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+<script>
+const filters = document.getElementById('filters');
+const tables = Array.from(document.querySelectorAll('section[data-publisher]'));
+const groups = Array.from(document.querySelectorAll('[data-group]')).reverse();
+const values = (table, key) => table.dataset[key].split('|').filter(Boolean);
+function filterTables() {
+  for (const table of tables) {
+    table.hidden = Array.from(filters.elements).some(select =>
+      select.value && !values(table, select.name).includes(select.value));
+  }
+  for (const group of groups) group.hidden = !group.querySelector('section:not([hidden])');
+  const count = tables.filter(table => !table.hidden).length;
+  document.getElementById('result-count').textContent = count + (count === 1 ? ' table' : ' tables');
+}
+for (const key of ['topic', 'publisher', 'role', 'period']) {
+  const options = new Set(tables.flatMap(table => values(table, key)));
+  if (!options.size) continue;
+  const label = document.createElement('label');
+  label.textContent = key[0].toUpperCase() + key.slice(1);
+  const select = document.createElement('select');
+  select.name = key;
+  select.add(new Option('All', ''));
+  for (const option of Array.from(options).sort()) select.add(new Option(option, option));
+  label.append(select);
+  filters.append(label);
+}
+filters.hidden = false;
+filters.addEventListener('change', filterTables);
+filterTables();
+</script>
