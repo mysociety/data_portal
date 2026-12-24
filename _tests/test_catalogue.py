@@ -6,12 +6,21 @@ from __future__ import annotations
 
 import json
 import unittest
+from importlib.resources import files
 from pathlib import Path
 
 import duckdb
-from catalogue import Catalogue, Recipe
-from council_joins import CODE, CURRENT, FUTURE, council_relationships, measure_join
 from ruamel.yaml import YAML
+
+from mysoc_catalogue.catalogue import Catalogue
+from mysoc_catalogue.council_joins import (
+    CODE,
+    CURRENT,
+    FUTURE,
+    council_relationships,
+    measure_join,
+)
+from mysoc_catalogue.inventory import Recipe
 
 
 class CouncilTests(unittest.TestCase):
@@ -31,7 +40,9 @@ class CouncilTests(unittest.TestCase):
         """)
 
     def test_name_recipe_keeps_distinct_candidates(self) -> None:
-        recipes = YAML(typ="safe").load(Path("script/recipes.yaml"))
+        recipes = YAML(typ="safe").load(
+            files("mysoc_catalogue").joinpath("recipes.yaml").read_text()
+        )
         recipe = next(
             Recipe.model_validate(r) for r in recipes if "Somerset" in r["question"]
         )

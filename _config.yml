@@ -85,6 +85,9 @@ exclude:
   - .travis.yml
   - node_modules
   - scripts/src
+  - mysoc_catalogue
+  - pyproject.toml
+  - uv.lock
   - package.json
   - webpack.config.js
   - README.md
